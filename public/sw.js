@@ -17,12 +17,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            // Only remove this app's own offline caches, including earlier builds.
-            .filter(
-              (k) =>
-                (k.startsWith("nodica-offline-") && k !== cacheName) ||
-                /^cosense-offline-v[1-3]$/.test(k),
-            )
+            .filter((k) => k.startsWith("nodica-offline-") && k !== cacheName)
             .map((k) => caches.delete(k)),
         ),
       )

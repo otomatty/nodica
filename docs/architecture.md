@@ -31,7 +31,7 @@
 | `worker/store.ts` | SQLite スキーマ、Yjs の保存、索引、履歴、検索、監査 |
 | `worker/live.ts`、`src/live.ts` | 更新の配信、接続中のメンバー、選択範囲と再接続 |
 | `worker/files.ts`、`worker/transfer.ts`、`worker/archive.ts` | 添付の検査、Range 配信、他プロジェクトへの複製、ZIP 復元 |
-| `worker/compat.ts` | 外部ツール向けの読み取り API と RSS |
+| `worker/read-api.ts` | 外部ツール向けの読み取り API と RSS |
 | `shared/notation.ts`、`shared/stamps.ts`、`shared/diff.ts` | 記法の解析、被リンク、2 hop、行 ID の継承、履歴比較 |
 | `src/editor/` | 編集欄、コマンド、リッチ表示、同期、プレゼン、履歴、関連ページ |
 | `src/components/` | ホーム、検索、アカウント、グラフ、プロジェクト管理 |

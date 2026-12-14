@@ -141,23 +141,12 @@ test("同じ端末の2つのタブをオフラインで閉じても、再訪時�
   const home = await context.newPage()
   await Promise.all([page.close(), second.close()])
   await context.setOffline(false)
-  // Simulate an upgrade with one unsent draft written by an older tab.
-  await home.goto("/mark.svg")
-  await home.evaluate(() => {
-    const name = Object.keys(localStorage).find((k) => k.startsWith("nodica:draft:"))!
-    localStorage.setItem(name.replace(/^nodica:/, "cs:"), localStorage.getItem(name)!)
-    localStorage.removeItem(name)
-  })
-  expect(await home.evaluate(drafts)).toHaveLength(1)
   await home.goto("/" + slug)
   await home.locator(".unsent").getByRole("link", { name: title }).click()
   await expect(editor(home)).toContainText("下書きＡ")
   await expect(editor(home)).toContainText("下書きＢ")
   await save(home)
   await expect.poll(() => home.evaluate(drafts)).toHaveLength(0)
-  expect(
-    await home.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("cs:draft:"))),
-  ).toBe(false)
   const text = await (await home.request.get("/api/pages" + path + "/text")).text()
   expect(text.match(/下書きＡ/g)).toHaveLength(1)
   expect(text.match(/下書きＢ/g)).toHaveLength(1)

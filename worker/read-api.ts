@@ -31,7 +31,7 @@ const plain = (body: string) =>
     },
   })
 
-export function compatibleAPI(request: Request, store: Store, slug: string) {
+export function readAPI(request: Request, store: Store, slug: string) {
   const [resource, ...parts] = requestPath(request)
   const url = new URL(request.url)
   if (resource === "pages" && parts[0] === "v2") parts.shift()

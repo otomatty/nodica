@@ -38,8 +38,7 @@ export const pageImport = z.object({
   overwrite: z.boolean().default(false),
 })
 const archive = pageImport.extend({
-  // Accept existing backups. Exports always carry Nodica's current format.
-  format: z.literal([archiveFormat, "cosense-cloudflare-v1"]),
+  format: z.literal(archiveFormat),
   name: z.string().regex(slugPattern),
   files: z
     .array(

@@ -7,18 +7,13 @@ import { digest, fail, json, Problem, read, requestPath, requireThat, secret, ty
 export { Directory } from "./directory"
 export { Project } from "./project"
 
-// Older sessions can be upgraded on the same host without exposing a login
-// key to client-side JavaScript. Prefer the new cookie when both are sent.
-const previousCookie = /(?:^|;\s*)cs_device=([a-f0-9]{64})(?:;|$)/
 function cookie(request: Request, value: string) {
   const secure =
     new URL(request.url).protocol === "https:" || request.headers.get("origin")?.startsWith("https://")
   const flags = `HttpOnly; SameSite=Lax; Path=/${secure ? "; Secure" : ""}`
-  const headers = new Headers()
-  headers.append("Set-Cookie", `nodica_device=${value}; ${flags}; Max-Age=${value ? sessionAge : 0}`)
-  if (previousCookie.test(request.headers.get("cookie") ?? ""))
-    headers.append("Set-Cookie", `cs_device=; ${flags}; Max-Age=0`)
-  return headers
+  return new Headers({
+    "Set-Cookie": `nodica_device=${value}; ${flags}; Max-Age=${value ? sessionAge : 0}`,
+  })
 }
 const settings = z.object({
   name: z.string().trim().min(1).max(64),
@@ -44,26 +39,26 @@ async function api(request: Request, env: Env) {
       "別のサイトから操作することはできません。",
     )
     requireThat(
-      ws
-        ? !!origin
-        : request.headers.get("x-nodica") === "1" || request.headers.get("x-cosense") === "1",
+      ws ? !!origin : request.headers.get("x-nodica") === "1",
       403,
       "この操作はアプリから実行してください。",
     )
   }
   const directory = env.DIRECTORY.getByName("users-v1")
   const cookies = request.headers.get("cookie") ?? ""
-  const previous = cookies.match(previousCookie)?.[1]
-  const token = cookies.match(/(?:^|;\s*)nodica_device=([a-f0-9]{64})(?:;|$)/)?.[1] ?? previous
+  const token = cookies.match(/(?:^|;\s*)nodica_device=([a-f0-9]{64})(?:;|$)/)?.[1]
   const hash = token ? await digest(token) : ""
   let session: Session | null = null
   const authorization = request.headers.get("authorization")
-  if (authorization && /^Bearer (?:nodica|cs)_read_/.test(authorization)) {
+  if (authorization !== null) {
+    // Never fall back to the browser session when an API credential is invalid.
+    const key = authorization.match(/^Bearer (nodica_read_[a-f0-9]{64})$/i)?.[1]
+    requireThat(key, 401, "APIトークンが無効か期限切れです。")
     const allowed =
       ["pages", "files", "code", "feed"].includes(resource) ||
       (resource === "projects" && third === "search")
     requireThat(method === "GET" && allowed && !ws, 403, "読み取り専用のAPIトークンです。")
-    session = await directory.readToken(await digest(authorization.slice(7)))
+    session = await directory.readToken(await digest(key))
     requireThat(session, 401, "APIトークンが無効か期限切れです。")
   } else if (hash) session = await directory.lookup(hash)
   if (resource === "session") {
@@ -117,7 +112,7 @@ async function api(request: Request, env: Env) {
           key: z
             .string()
             .trim()
-            .regex(/^(?:nodica|cs)_[a-f0-9]{64}$/),
+            .regex(/^nodica_[a-f0-9]{64}$/),
         }),
       )
       const raw = secret()
@@ -131,7 +126,7 @@ async function api(request: Request, env: Env) {
       if (!session) {
         raw = secret()
         session = await directory.create(await digest(raw))
-      } else if (token && ((await directory.renew(hash)) || previous)) raw = token
+      } else if (token && (await directory.renew(hash))) raw = token
       if (!session.projects.length) {
         const slug = "notes-" + session.user.id.slice(0, 12)
         const ref = { name: "my-notes", slug }

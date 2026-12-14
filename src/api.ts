@@ -40,31 +40,20 @@ export function initialSession() {
 }
 export const draftPrefix = (user: string, slug: string) => "draft:" + user + ":" + slug + ":"
 const storagePrefix = "nodica:"
-// Upgrade only keys Nodica reads. Never clear the origin's storage, which
-// may also hold unsent edits from other tabs.
-const previousPrefix = "cs:"
 export const draftEvent = "nodica:drafts"
 export const local = {
   keys(prefix: string): string[] {
     try {
-      const keys = new Set<string>()
-      for (const name of Object.keys(window.localStorage)) {
-        if (name.startsWith(storagePrefix + prefix)) keys.add(name.slice(storagePrefix.length))
-        else if (name.startsWith(previousPrefix + prefix)) keys.add(name.slice(previousPrefix.length))
-      }
-      return [...keys]
+      return Object.keys(window.localStorage)
+        .filter((name) => name.startsWith(storagePrefix + prefix))
+        .map((name) => name.slice(storagePrefix.length))
     } catch {
       return []
     }
   },
   get(key: string) {
     try {
-      const current = window.localStorage.getItem(storagePrefix + key)
-      if (current !== null) return current
-      const previous = window.localStorage.getItem(previousPrefix + key)
-      // If there isn't enough space for the copy, keep reading the old value.
-      if (previous !== null) local.set(key, previous)
-      return previous
+      return window.localStorage.getItem(storagePrefix + key)
     } catch {
       return null
     }
@@ -73,7 +62,6 @@ export const local = {
     try {
       if (value === null) window.localStorage.removeItem(storagePrefix + key)
       else window.localStorage.setItem(storagePrefix + key, value)
-      window.localStorage.removeItem(previousPrefix + key)
       return true
     } catch {
       return false

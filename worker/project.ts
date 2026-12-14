@@ -17,7 +17,7 @@ import { Live } from "./live"
 import { download, upload } from "./files"
 import { importZip, importTitle, pageImport } from "./archive"
 import { copyPage } from "./transfer"
-import { compatibleAPI } from "./compat"
+import { readAPI } from "./read-api"
 import { pageTitle } from "../shared/notation"
 
 const pageId = z.string().regex(/^[a-f0-9]{24}$/)
@@ -187,7 +187,7 @@ export class Project extends DurableObject<Env> {
     if (resource !== "projects") {
       requireThat(method === "GET", 405, notFound)
       if (resource === "files") return download(request, db, this.env, project.slug, action)
-      return compatibleAPI(request, db, project.slug)
+      return readAPI(request, db, project.slug)
     }
     if (method === "GET") {
       if (!action) {

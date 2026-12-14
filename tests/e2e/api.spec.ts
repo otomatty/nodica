@@ -119,20 +119,24 @@ test("サインインキーとセッションの切り替え、CSRF対策", asyn
   const first = await init(request)
   const state = await request.storageState()
   expect(state.cookies.map((cookie) => cookie.name)).toEqual(["nodica_device"])
-  const previous = await playwright.request.newContext({
+  const unrelated = await playwright.request.newContext({
     baseURL,
     storageState: {
       ...state,
-      cookies: state.cookies.map((cookie) => ({ ...cookie, name: "cs_device" })),
+      cookies: state.cookies.map((cookie) => ({ ...cookie, name: "another_device" })),
     },
   })
-  expect((await init(previous)).user.id).toBe(first.user.id)
-  expect((await previous.storageState()).cookies.map((cookie) => cookie.name)).toEqual(["nodica_device"])
-  await previous.dispose()
+  expect((await unrelated.get("/api/session")).status()).toBe(401)
+  await unrelated.dispose()
   const res = await request.post("/api/session/key", { headers })
   const { key } = await res.json()
   expect(key).toMatch(/^nodica_[a-f0-9]{64}$/)
   const other = await playwright.request.newContext({ baseURL })
+  const invalidKey = await other.post("/api/session/login", {
+    headers,
+    data: { key: key.replace(/^nodica_/, "another_") },
+  })
+  expect(invalidKey.status()).toBe(400)
   const login = await other.post("/api/session/login", { headers, data: { key } })
   expect(((await login.json()) as Session).user.id).toBe(first.user.id)
   expect(login.headers()["set-cookie"]).toContain("nodica_device=")
@@ -285,6 +289,12 @@ test("読み取り専用トークンの発行・制限・失効と任意のGoogl
   expect(token.status()).toBe(201)
   const { key } = await token.json()
   expect(key).toMatch(/^nodica_read_[a-f0-9]{64}$/)
+  const unknown = { Authorization: "Bearer " + key.replace(/^nodica_/, "another_") }
+  // A signed-in browser must not turn an invalid bearer token into an authenticated request.
+  expect((await request.get("/api/pages/" + slug, { headers: unknown })).status()).toBe(401)
+  expect(
+    (await request.post("/api/session/key", { headers: { ...headers, ...unknown } })).status(),
+  ).toBe(401)
   const client = await playwright.request.newContext({
     baseURL,
     extraHTTPHeaders: { Authorization: "Bearer " + key },
@@ -383,18 +393,22 @@ test("ZIP の整合性検査と添付ファイルの復元はページ登録前�
   const id = "abcdef012345678901234567.bin"
   const bytes = Buffer.from("引っ越すデータ")
   const data = {
-    format: archiveFormat,
     name: "old",
     pages: [{ title: "添付", lines: ["添付", "[資料 /api/files/old/" + id + "]"] }],
     files: [{ id, name: "資料.txt", size: bytes.length, sha256: await hashBytes(bytes) }],
   }
-  const archive = (file: Uint8Array) =>
+  const archive = (file: Uint8Array, format: string = archiveFormat) =>
     Buffer.from(
       zipSync(
-        { "project.json": new TextEncoder().encode(JSON.stringify(data)), ["files/" + id]: file },
+        {
+          "project.json": new TextEncoder().encode(JSON.stringify({ ...data, format })),
+          ["files/" + id]: file,
+        },
         { level: 0 },
       ),
     )
+  const unsupported = await request.post(url, { headers, data: archive(bytes, "another-v1") })
+  expect(unsupported.status()).toBe(400)
   const bad = await request.post(url, { headers, data: archive(Buffer.alloc(bytes.length, 1)) })
   expect(bad.status()).toBe(400)
   expect((await projectData(request, target)).pages).toHaveLength(0)
