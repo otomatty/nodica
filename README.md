@@ -53,7 +53,7 @@ npm run deploy:check
 npm run deploy
 ```
 
-`deploy:check` はローカルのドライランです。最後の `deploy` は実際に Worker を公開します。初期設定では URL にアクセスできる人が新しいアカウントを作れます。社内利用などで利用者を制限する場合は、公開前に [デプロイと運用](docs/deploy.md) を確認してください。
+`deploy:check` はローカルのドライランです。最後の `deploy` は実際に Worker を公開します。初期設定では URL にアクセスできる人が新しいアカウントを作れます。個人プロジェクトは非公開で始まります。新規作成のレート制限や社内利用向けのアクセス制御については、公開前に [デプロイと運用](docs/deploy.md) を確認してください。
 
 ## 開発用コマンド
 
@@ -64,9 +64,10 @@ npm run deploy
 | `npm run check` | ブラウザ、Worker、テストの TypeScript 型チェック |
 | `npm test` | 記法、リンク、行 ID、差分、認証などの単体テスト |
 | `npm run deploy:check` | Vite のビルドと Worker のドライラン |
+| `npm run deploy:verify -- <URL>` | デプロイ後の UI、PWA と未認証 API を読み取りだけで検査 |
 | `npm run package:deploy` | 型チェックとビルドを実行し、配備用の `.build/nodica-deploy.zip` を作成 |
 | `npm run test:e2e` | ビルド済み UI と専用の Wrangler を使うブラウザ・API テスト |
-| `npm run test:bindings` | ローカル R2 とテスト用 OAuth 設定を使う API テスト |
+| `npm run test:bindings` | ローカル R2、テスト用 OAuth 設定、作成制限を検証 |
 | `npm run verify` | 型チェック、単体テスト、ビルド、ドライラン、両構成の結合テスト |
 | `npm run screenshots` | 起動中のローカルアプリの表示を確認し、`.build/screenshots` に保存 |
 | `npm run notices` | 本番依存ライブラリのライセンス一覧を再生成 |

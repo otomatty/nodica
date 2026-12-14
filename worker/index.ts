@@ -21,6 +21,17 @@ const settings = z.object({
   samples: z.boolean().default(false),
 })
 
+// Only provisioning consumes this quota. Opening an existing workspace,
+// using a login key, and syncing edits must continue to work at the limit.
+async function checkCreation(env: Env, kind: "account" | "project", subject: string) {
+  const key = await digest(`nodica:${kind}:${subject}`)
+  const { success } = await env.CREATION_LIMITER.limit({ key })
+  if (!success)
+    return json({ error: "作成リクエストが集中しています。1分ほど待ってからお試しください。" }, 429, {
+      "Retry-After": "60",
+    })
+}
+
 async function api(request: Request, env: Env) {
   const { method } = request
   const url = new URL(request.url)
@@ -124,6 +135,12 @@ async function api(request: Request, env: Env) {
     if (method === "POST" && !second) {
       let raw = ""
       if (!session) {
+        const limited = await checkCreation(
+          env,
+          "account",
+          request.headers.get("CF-Connecting-IP") ?? "local",
+        )
+        if (limited) return limited
         raw = secret()
         session = await directory.create(await digest(raw))
       } else if (token && (await directory.renew(hash))) raw = token
@@ -197,6 +214,8 @@ async function api(request: Request, env: Env) {
       400,
       "このURLは使えません。",
     )
+    const limited = await checkCreation(env, "project", session.user.id)
+    if (limited) return limited
     const ok = await env.PROJECTS.getByName(slug).initialize({ slug, name }, session.user, samples)
     requireThat(ok, 409, "このURLはすでに使われています。")
     await directory.addProject(session.user.id, { slug, name })

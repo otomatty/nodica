@@ -16,5 +16,11 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Directory", "Project"] }],
-  "observability": { "enabled": true }
+  "ratelimits": [
+    { "name": "CREATION_LIMITER", "namespace_id": "63841209", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
 }

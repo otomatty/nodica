@@ -4,7 +4,8 @@ import { strToU8, zipSync } from "fflate"
 
 const read = (file) => readFileSync(file, "utf8")
 const settings = JSON.parse(read("wrangler.jsonc"))
-const { name, compatibility_date, assets, durable_objects, migrations, observability } = settings
+const { name, compatibility_date, assets, durable_objects, migrations, ratelimits, observability } =
+  settings
 // Keep the built distribution independent from account-specific variables,
 // routes, secrets, dev state and any locally configured external buckets.
 const config = {
@@ -15,6 +16,7 @@ const config = {
   assets,
   durable_objects,
   migrations,
+  ratelimits,
   observability,
 }
 const worker = read(".build/worker/index.js").replace(/^\/\/# sourceMappingURL=.*$/gm, "")
@@ -31,6 +33,7 @@ const credits = read("docs/credits.md")
 const files = {
   "README.md": strToU8(readme),
   "CREDITS.md": strToU8(credits),
+  "check-deployment.mjs": strToU8(read("scripts/check-deployment.mjs")),
   "wrangler.jsonc": strToU8(JSON.stringify(config, null, 2) + "\n"),
   [config.main]: strToU8(worker),
 }
