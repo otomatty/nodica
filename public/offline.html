@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>オフラインです · Nodica</title>
+    <style>
+      body {
+        background: #f4f6f8;
+        color: #212934;
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font:
+          16px/1.85 system-ui,
+          sans-serif;
+      }
+      main {
+        padding: 24px;
+        max-width: 440px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 15px 0;
+      }
+      p {
+        color: #546476;
+        font-size: 14px;
+        margin: 0 0 20px;
+      }
+      button {
+        border: 0;
+        color: white;
+        background: #2875df;
+        border-radius: 8px;
+        padding: 11px 20px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 15px;
+      }
+    </style>
+    <script defer src="/offline.js"></script>
+  </head>
+  <body>
+    <main>
+      <img src="/mark.svg" width="55" height="55" alt="Nodica" />
+      <h1>オフラインです</h1>
+      <p>
+        接続が戻るとこのページを開き直します。<br />未送信の編集が端末に残っていれば、ページを開いたときに同期します。
+      </p>
+      <button>もう一度試す</button>
+    </main>
+  </body>
+</html>

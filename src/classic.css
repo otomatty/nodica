@@ -1,0 +1,282 @@
+/* Optional compact card themes, modeled on the title-strip page list. */
+:root[data-theme="classic"] {
+  --bg: #e5e8eb;
+  --bar: #343b42;
+  --bar-ink: #fff;
+  --strip: #267c5b;
+  --accent: #237b59;
+  --hover: #186045;
+  --tint: #dcf1e7;
+  --blue: #137451;
+}
+:root[data-theme="summer"] {
+  --bg: #32cbea;
+  --bar: #ffda3a;
+  --bar-ink: #523609;
+  --strip: #087c9a;
+  --accent: #07617b;
+  --hover: #08546d;
+  --tint: #d6f6fd;
+  --blue: #006b88;
+}
+:root:is([data-theme="classic"], [data-theme="summer"]) {
+  --gap: 13px;
+  .app-header {
+    background: var(--bar);
+    border-bottom: none;
+  }
+  .app-header .brand,
+  .project-trigger,
+  .project-trigger svg,
+  .header-right .bell {
+    color: var(--bar-ink);
+  }
+  .app-header .brand img {
+    border-radius: 50%;
+    padding: 3px;
+    background: white;
+  }
+  .app-header .divider {
+    background: var(--bar-ink);
+    opacity: 0.32;
+  }
+  .btn.create-page {
+    background: white;
+    color: var(--strip);
+    border-radius: 5px;
+    box-shadow: none;
+  }
+  .btn.create-page:hover {
+    background: var(--tint);
+  }
+  .page-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    grid-auto-rows: 185px;
+  }
+  .page-grid .page-card {
+    height: auto;
+    border: 0;
+    border-radius: 3px;
+    box-shadow: 0 1px 2px #24344524;
+  }
+  .page-grid .page-card:hover {
+    box-shadow: 0 4px 12px #24344528;
+  }
+  .page-grid .cover {
+    order: 1;
+    flex: auto;
+    height: 0;
+  }
+  .page-grid .card-contents {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .page-grid .with-image .card-contents {
+    flex: none;
+  }
+  .page-grid .page-card h3 {
+    padding: 8px 12px;
+    height: 38px;
+    flex: none;
+    display: block;
+    white-space: nowrap;
+    background: var(--strip);
+    color: white;
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 22px;
+  }
+  .page-grid .is-pinned h3,
+  .page-grid .page-card:hover h3 {
+    padding-right: 34px;
+  }
+  .page-grid .card-pin {
+    top: 5px;
+    right: 4px;
+    background: transparent;
+    color: white;
+  }
+  .page-grid .card-pin:hover {
+    background: #ffffff24;
+  }
+  .page-grid .preview-text {
+    margin: 11px 12px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    max-height: 4lh;
+  }
+  .page-grid .card-footer {
+    order: 2;
+    font-size: 11px;
+    padding: 8px 12px;
+    gap: 5px;
+  }
+  .page-grid .card-author img {
+    width: 18px;
+    height: 18px;
+  }
+  .page-grid .link-count {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .page-grid .with-image .card-footer {
+    display: none;
+  }
+  .page-grid .cover img {
+    object-position: center;
+  }
+  .paper {
+    border-radius: 3px;
+    box-shadow: 0 1px 3px #24344512;
+  }
+  @media (min-width: 621px) {
+    --header: 54px;
+    .app-header .brand {
+      font-size: 0;
+      gap: 0;
+    }
+    .app-header .brand img {
+      width: 31px;
+      height: 31px;
+    }
+    .app-header .search-field {
+      height: 34px;
+      border: 0;
+      background: #ffffffe8;
+      border-radius: 4px;
+    }
+    .app-header .btn.create-page {
+      min-height: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+    .header-right .user-menu img {
+      width: 30px;
+      height: 30px;
+    }
+    .page-grid .page-card.is-pinned:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+    .page-grid .page-card.is-pinned:first-child h3 {
+      font-size: 18px;
+      height: 48px;
+      padding-block: 13px;
+    }
+    .page-grid .page-card.is-pinned:first-child .card-pin {
+      top: 10px;
+      right: 8px;
+    }
+    .page-grid .page-card.is-pinned:first-child .preview-text {
+      max-height: 8lh;
+      font-size: 15px;
+      line-height: 1.85;
+      margin: 17px;
+    }
+  }
+  @media (min-width: 1160px) {
+    .page-layout {
+      position: relative;
+      width: min(calc(100% - 170px), 1032px);
+    }
+    .page-tools {
+      position: fixed;
+      top: calc(var(--header) + 66px);
+      left: calc(50% + min(50vw - 85px, 516px) + 10px);
+      flex-direction: column;
+      gap: 7px;
+      z-index: 10;
+    }
+    .page-tools .visitors {
+      flex-direction: column;
+      padding: 0;
+      gap: 4px;
+    }
+    .page-tools .visitors img {
+      margin-left: 0;
+    }
+    .page-tools .page-menu {
+      order: -1;
+    }
+    .page-menu .menu {
+      top: -5px;
+      right: calc(100% + 8px);
+    }
+  }
+  @media (max-width: 620px) {
+    --gap: 10px;
+    .page-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 170px;
+    }
+    .page-grid .page-card h3 {
+      font-size: 13px;
+    }
+    .page-grid .preview-text {
+      font-size: 12px;
+      margin: 9px 10px 0;
+    }
+    .page-grid .card-footer {
+      padding: 7px 10px;
+    }
+  }
+}
+:root[data-theme="summer"] {
+  .tabs a,
+  .page-actions,
+  .page-back,
+  .page-tools .icon-button,
+  .save-area,
+  .sort-trigger,
+  .group-title h3,
+  .related-toggle,
+  .related-search,
+  .related-search input,
+  .related-hint,
+  .group-title span,
+  .related .text-button,
+  .create-from-query {
+    color: #094558;
+  }
+  .tabs a.active {
+    color: #042e3a;
+  }
+  .home-toolbar,
+  .related-search {
+    border-color: #1397b5;
+  }
+  .related-search input::placeholder {
+    color: #16617b;
+  }
+  .graph-container .selected circle {
+    fill: #b26808;
+  }
+}
+/* Keep the full illustration visible on the square and portrait thumbnails. */
+@media (max-width: 620px) {
+  .page-grid .cover img[src^="/covers/"][src$=".svg"] {
+    object-fit: contain;
+  }
+}
+:root:is([data-theme="classic"], [data-theme="summer"])
+  .page-grid
+  .cover
+  img[src^="/covers/"][src$=".svg"] {
+  object-fit: contain;
+}
+.cover img[src="/covers/components.svg"] {
+  background-color: #fce0d9;
+}
+.cover img[src="/covers/headphones.svg"] {
+  background-color: #e6e0fc;
+}
+.cover img[src="/covers/ideas.svg"] {
+  background-color: #ffedb0;
+}
+.cover img[src="/covers/notebook.svg"] {
+  background-color: #d9edff;
+}
+.cover img[src="/covers/plant.svg"] {
+  background-color: #d7f0e4;
+}

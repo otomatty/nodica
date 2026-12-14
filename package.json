@@ -1,0 +1,58 @@
+{
+  "name": "nodica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler dev --local --ip 127.0.0.1 --port 3000 --show-interactive-dev-session=false",
+    "dev:ui": "vite",
+    "build": "vite build",
+    "check": "tsc -b --pretty false",
+    "test": "node --import tsx --test --test-isolation=none tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "deploy": "npm run check && npm run build && wrangler deploy",
+    "deploy:check": "npm run build && wrangler deploy --dry-run --outdir .build/worker",
+    "package:deploy": "npm run check && npm run deploy:check && node scripts/package-deploy.mjs",
+    "verify": "npm run check && npm test && npm run deploy:check && npm run test:e2e && npm run test:bindings",
+    "test:bindings": "playwright test --config playwright.bindings.config.ts",
+    "screenshots": "node scripts/check-ui.mjs",
+    "notices": "node scripts/notices.mjs",
+    "format": "prettier --write src worker shared tests scripts *.json *.ts index.html wrangler.jsonc public/sw.js public/offline.html public/offline.js public/manifest.webmanifest",
+    "dev:cloud": "wrangler dev --local --ip 0.0.0.0 --port 3000 --inspector-port 9242 --show-interactive-dev-session=false"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@progfay/scrapbox-parser": "^10.1.1",
+    "fflate": "^0.8.4",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.91.0",
+    "mermaid": "^12.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "y-codemirror.next": "^0.3.6",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@playwright/test": "^1.66.0",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "wrangler": "^4.173.1"
+  }
+}

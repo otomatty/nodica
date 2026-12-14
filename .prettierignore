@@ -1,0 +1,8 @@
+.wrangler
+.build
+dist
+test-results
+package-lock.json
+public/THIRD-PARTY-NOTICES.txt
+public/avatars/
+public/covers/

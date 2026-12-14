@@ -1,0 +1,21 @@
+{
+  "name": "Nodica",
+  "short_name": "Nodica",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "ja",
+  "description": "リンクで知識をつなぐ共同編集ノート",
+  "background_color": "#f4f6f8",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "ピン留め", "url": "/?tab=pinned" },
+    { "name": "最近見たページ", "url": "/?tab=recent" }
+  ]
+}

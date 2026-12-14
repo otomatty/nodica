@@ -1,0 +1,8 @@
+{
+  "semi": false,
+  "printWidth": 105,
+  "trailingComma": "all",
+  "overrides": [
+    { "files": ["wrangler.jsonc", "*.webmanifest"], "options": { "parser": "json" } }
+  ]
+}

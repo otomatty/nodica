@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="a" x1=".65" y1="0" x2=".3" y2="1">
+      <stop stop-color="#ff941c"/><stop offset=".5" stop-color="#ffb721"/><stop offset="1" stop-color="#ffcf48"/>
+    </linearGradient>
+    <linearGradient id="b" x1=".35" y1="0" x2=".65" y2="1">
+      <stop stop-color="#6db8ff"/><stop offset=".57" stop-color="#407fef"/><stop offset="1" stop-color="#2866d9"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 1C20 1 16 10 10 17 4 24 0 27 2 36c2 9 11 14 20 14 12 0 19-8 21-17-6 7-12 8-18 5-6-4-6-11-2-16l9-10c5-5 11-5 16-3C44 4 39 1 32 1Z" fill="url(#a)"/>
+  <path d="M24 4C12 9 9 23 15 32c4 6 10 8 16 8-8-3-11-8-10-14 2-7 8-10 14-9 5 0 9 4 14 9 6 6 11 10 10 17 4-6 4-13-1-20L45 7C40 1 31-1 24 4Z" fill="url(#b)"/>
+  <path d="M32 63c12 0 16-9 22-16 6-7 10-10 8-19-2-9-11-14-20-14-12 0-19 8-21 17 6-7 12-8 18-5 6 4 6 11 2 16l-9 10c-5 5-11 5-16 3 4 5 9 8 16 8Z" fill="url(#a)"/>
+  <path d="M40 60c12-5 15-19 9-28-4-6-10-8-16-8 8 3 11 8 10 14-2 7-8 10-14 9-5 0-9-4-14-9-6-6-11-10-10-17-4 6-4 13 1 20l13 16c5 6 14 8 21 3Z" fill="url(#b)"/>
+</svg>
