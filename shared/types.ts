@@ -18,7 +18,6 @@ export interface Session {
   projects: ProjectRef[]
   archivedProjects?: (ProjectRef & { archived: number })[]
   hasKey: boolean
-  google?: "available" | "linked"
 }
 export interface TokenInfo {
   id: string

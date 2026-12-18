@@ -194,14 +194,6 @@ function WorkspaceView({ session, updateSession, route }: SessionProps & { route
       clearTimeout(toastTimer.current)
     }
   }, [refresh])
-  useEffect(() => {
-    const url = new URL(location.href)
-    if (url.searchParams.get("login") === "failed") {
-      notice("Google ログインを完了できませんでした。アカウントを確認してもう一度お試しください。", true)
-      url.searchParams.delete("login")
-      history.replaceState(history.state, "", url)
-    }
-  }, [notice])
   const loaded = !!data
   useEffect(() => {
     if (!loaded) return

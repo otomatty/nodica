@@ -2,7 +2,6 @@ import { DurableObject } from "cloudflare:workers"
 import type { ProjectRef, Session } from "../shared/types"
 import { randomId } from "../shared/stamps"
 import type { Env } from "./http"
-import { configured } from "./google"
 
 export const sessionAge = 60 * 60 * 24 * 90
 
@@ -19,8 +18,8 @@ export class Directory extends DurableObject<Env> {
       CREATE INDEX IF NOT EXISTS session_expiry ON sessions(expires);
       CREATE TABLE IF NOT EXISTS projects(account TEXT,slug TEXT,name TEXT,touched INTEGER,PRIMARY KEY(account,slug));
       CREATE TABLE IF NOT EXISTS archived(slug TEXT PRIMARY KEY,owner TEXT,archived INTEGER);
-      CREATE TABLE IF NOT EXISTS google(subject TEXT PRIMARY KEY,account TEXT NOT NULL UNIQUE);
-      CREATE TABLE IF NOT EXISTS oauth(state TEXT PRIMARY KEY,account TEXT NOT NULL,device TEXT NOT NULL,verifier TEXT NOT NULL,returnPath TEXT,expires INTEGER NOT NULL);
+      DROP TABLE IF EXISTS google;
+      DROP TABLE IF EXISTS oauth;
       CREATE TABLE IF NOT EXISTS api_tokens(id TEXT PRIMARY KEY,account TEXT NOT NULL,hash TEXT UNIQUE NOT NULL,name TEXT NOT NULL,created INTEGER,expires INTEGER);
       CREATE INDEX IF NOT EXISTS api_owner ON api_tokens(account);
     `)
@@ -44,17 +43,11 @@ export class Directory extends DurableObject<Env> {
         id,
       )
       .toArray()
-    const google = configured(this.env)
-      ? this.sql.exec("SELECT 1 FROM google WHERE account=?", id).toArray().length
-        ? "linked"
-        : "available"
-      : undefined
     return {
       user: { id, name: account.name, avatar: account.avatar },
       hasKey: !!account.hasKey,
       projects,
       archivedProjects,
-      google,
     }
   }
   private addSession(id: string, token: string) {
@@ -98,43 +91,6 @@ export class Directory extends DurableObject<Env> {
     if (!account) return null
     this.addSession(account.id, token)
     return this.session(account.id)
-  }
-  async beginGoogle(state: string, device: string, id: string, verifier: string, path: string) {
-    this.sql.exec("DELETE FROM oauth WHERE expires<? OR device=?", Date.now(), device)
-    this.sql.exec(
-      "INSERT INTO oauth VALUES(?,?,?,?,?,?)",
-      state,
-      id,
-      device,
-      verifier,
-      path,
-      Date.now() + 10 * 60_000,
-    )
-  }
-  async consumeGoogle(state: string, device: string, id: string) {
-    const row = this.sql
-      .exec<{ verifier: string; returnPath: string }>(
-        "SELECT verifier,returnPath FROM oauth WHERE state=? AND device=? AND account=? AND expires>?",
-        state,
-        device,
-        id,
-        Date.now(),
-      )
-      .toArray()[0]
-    if (!row) return null
-    this.sql.exec("DELETE FROM oauth WHERE state=?", state)
-    return row
-  }
-  async googleLogin(subject: string, id: string, token: string) {
-    const existing = this.sql
-      .exec<{ account: string }>("SELECT account FROM google WHERE subject=?", subject)
-      .toArray()[0]
-    if (!existing) {
-      if (this.sql.exec("SELECT 1 FROM google WHERE account=?", id).toArray().length) return false
-      this.sql.exec("INSERT INTO google VALUES(?,?)", subject, id)
-    }
-    this.addSession(existing?.account ?? id, token)
-    return true
   }
   async tokens(id: string) {
     return this.sql

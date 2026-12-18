@@ -26,7 +26,7 @@
 | ファイル | 責務 |
 | --- | --- |
 | `worker/index.ts`、`worker/http.ts` | HTTP の入口。Cookie、トークン、Origin、リクエストサイズ、ルーティングを処理 |
-| `worker/directory.ts`、`worker/google.ts` | アカウント、セッション、所属一覧、ログインキー、Google OAuth、読み取り専用トークン |
+| `worker/directory.ts` | アカウント、セッション、所属一覧、ログインキー、読み取り専用トークン |
 | `worker/project.ts` | プロジェクトごとの Durable Object。ロールとページロック、招待、設定、入出力を検査 |
 | `worker/store.ts` | SQLite スキーマ、Yjs の保存、索引、履歴、検索、監査 |
 | `worker/live.ts`、`src/live.ts` | 更新の配信、接続中のメンバー、選択範囲と再接続 |

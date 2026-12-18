@@ -278,11 +278,7 @@ test("同一バージョンを起点にした編集の順序逆転と重複送�
   expect(final.stamps.map((s) => s.id)).toEqual(data.stamps.map((s) => s.id))
 })
 
-test("読み取り専用トークンの発行・制限・失効と任意のGoogle連携", async ({
-  request,
-  playwright,
-  baseURL,
-}) => {
+test("読み取り専用トークンの発行・制限・失効", async ({ request, playwright, baseURL }) => {
   const session = await init(request)
   const slug = session.projects[0].slug
   const token = await request.post("/api/session/tokens", { headers, data: { name: "検証用", days: 7 } })
@@ -313,14 +309,7 @@ test("読み取り専用トークンの発行・制限・失効と任意のGoogl
   expect((await client.get("/api/pages/" + slug)).status()).toBe(401)
   await client.dispose()
   const google = await request.post("/api/session/google", { headers, data: { path: "/" } })
-  if (session.google) {
-    expect(new URL((await google.json()).url).host).toBe("accounts.google.com")
-    const invalid = await request.get("/api/session/google/callback?code=unused&state=invalid", {
-      maxRedirects: 0,
-    })
-    expect(invalid.status()).toBe(303)
-    expect(invalid.headers()["location"]).toBe("/?login=failed")
-  } else expect(google.status()).toBe(404)
+  expect(google.ok()).toBe(false)
 })
 
 test("プロジェクト間複製で権限と公開範囲を検査し、添付ファイルを独立して保存する", async ({

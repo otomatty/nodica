@@ -401,15 +401,6 @@ button.stream-row:hover:not(:disabled) {
     padding-inline: 12px;
   }
 }
-.google-login {
-  display: grid;
-  gap: 9px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line-light);
-}
-.google-login .btn {
-  justify-self: start;
-}
 .tokens-dialog form {
   gap: 10px;
 }

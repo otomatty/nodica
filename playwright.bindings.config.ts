@@ -1,6 +1,5 @@
-// Exercise optional bindings against local emulators only. The fake Google
-// credentials are used to check the redirect and rejected state, with no
-// calls to an identity provider or a remote R2 account.
+// Exercise optional bindings against local emulators only, with no calls to
+// a remote R2 account.
 import { defineConfig } from "@playwright/test"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import defaults from "./playwright.config"
@@ -13,7 +12,6 @@ function server(name: "bindings" | "limits", port: number, inspector: number) {
   config.assets.directory = "../dist"
   if (name === "bindings") {
     config.r2_buckets = [{ binding: "FILES", bucket_name: "nodica-local-tests" }]
-    config.vars = { GOOGLE_CLIENT_ID: "local-tests", GOOGLE_CLIENT_SECRET: "local-tests" }
   } else {
     config.ratelimits[0].simple.limit = 2
     config.vars = { SEED_STARTER: "false" }

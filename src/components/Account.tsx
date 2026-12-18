@@ -28,13 +28,6 @@ export function Account({ session, updateSession, close, keepUrl }: Props) {
       setBusy(false)
     }
   }
-  const google = () =>
-    perform(async () => {
-      const { url } = await request<{ url: string }>("/api/session/google", "POST", {
-        path: keepUrl ? location.pathname : "/",
-      })
-      location.assign(url)
-    })
   const issue = () =>
     perform(async () => {
       const result = await request<{ key: string }>("/api/session/key", "POST")
@@ -72,18 +65,6 @@ export function Account({ session, updateSession, close, keepUrl }: Props) {
                 この端末でログイン中です。別の端末でも利用するには、ログインキーを発行して安全に保管してください。
               </p>
             </div>
-            {session.google && (
-              <div className="google-login">
-                <button className="btn" disabled={busy} onClick={() => void google()}>
-                  Google でログイン
-                </button>
-                <p>
-                  {session.google === "linked"
-                    ? "このアカウントは Google と連携済みです。"
-                    : "初回は現在のノートを Google アカウントに紐づけます。連携済みのアカウントを選ぶとそちらに切り替わります。"}
-                </p>
-              </div>
-            )}
             {generated ? (
               <div className="sensitive">
                 <strong>このキーの表示は一度限りです</strong>
@@ -126,7 +107,7 @@ export function Account({ session, updateSession, close, keepUrl }: Props) {
               <RefreshCw />
               別のアカウントでログイン
             </button>
-            {(session.hasKey || session.google === "linked") && (
+            {session.hasKey && (
               <button className="text-button danger-text" onClick={() => setMode("logout")}>
                 <LogOut size={16} />
                 ログアウト
@@ -174,11 +155,7 @@ export function Account({ session, updateSession, close, keepUrl }: Props) {
         )}
         {mode === "logout" && (
           <>
-            <p>
-              {session.google === "linked"
-                ? "次回は連携した Google アカウントかログインキーを使ってください。"
-                : "ログインキーを保存しましたか？ 次回のログインにはキーが必要です。"}
-            </p>
+            <p>ログインキーを保存しましたか？ 次回のログインにはキーが必要です。</p>
             <button
               className="btn danger"
               disabled={busy}
