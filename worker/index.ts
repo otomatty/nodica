@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { reservedSlugs, slugPattern, type Session } from "../shared/types"
 import { sessionAge } from "./directory"
-import { callbackPath, configured, googleAuthorization, googleSubject } from "./google"
 import { digest, fail, json, Problem, read, requestPath, requireThat, secret, type Env } from "./http"
 
 export { Directory } from "./directory"
@@ -73,49 +72,6 @@ async function api(request: Request, env: Env) {
     requireThat(session, 401, "APIトークンが無効か期限切れです。")
   } else if (hash) session = await directory.lookup(hash)
   if (resource === "session") {
-    if (second === "google") {
-      requireThat(configured(env), 404, "Google ログインは設定されていません。")
-      requireThat(session && hash, 401, "セッションを確認できません。")
-      const callback = url.origin + callbackPath
-      if (method === "POST" && !third) {
-        const { path } = await read(request, z.object({ path: z.string().max(255).optional() }))
-        const back =
-          path && /^\/projects\/[a-z0-9-]+\/invitations\/[a-f0-9]{64}$/.test(path) ? path : "/"
-        const state = secret(),
-          verifier = secret()
-        await directory.beginGoogle(await digest(state), hash, session.user.id, verifier, back)
-        return json({ url: await googleAuthorization(env.GOOGLE_CLIENT_ID, callback, state, verifier) })
-      }
-      if (method === "GET" && third === "callback") {
-        const state = url.searchParams.get("state") ?? ""
-        const code = url.searchParams.get("code") ?? ""
-        const record = await directory.consumeGoogle(await digest(state), hash, session.user.id)
-        const failure = () =>
-          new Response(null, {
-            status: 303,
-            headers: { Location: "/?login=failed", "cache-control": "no-store" },
-          })
-        if (!record || !code) return failure()
-        try {
-          const sub = await googleSubject(env, callback, code, record.verifier)
-          const raw = secret()
-          const ok = await directory.googleLogin(
-            await digest("google:" + sub),
-            session.user.id,
-            await digest(raw),
-          )
-          if (!ok) return failure()
-          await directory.logout(hash)
-          const headers = cookie(request, raw)
-          headers.set("Location", record.returnPath)
-          headers.set("cache-control", "no-store")
-          return new Response(null, { status: 303, headers })
-        } catch {
-          return failure()
-        }
-      }
-      throw new Problem(404, "操作が見つかりません。")
-    }
     if (method === "POST" && second === "login") {
       const { key } = await read(
         request,
